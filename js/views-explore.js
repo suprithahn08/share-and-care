@@ -274,6 +274,7 @@ window.ShareCare = window.ShareCare || {};
     if (cat) {
       cat.addEventListener('change', (e) => {
         filters.category = e.target.value;
+        if (SC.app.clearRouteParam) SC.app.clearRouteParam('category');
         refreshResults();
       });
     }

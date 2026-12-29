@@ -62,11 +62,12 @@ window.ShareCare = window.ShareCare || {};
               ? `
             <div class="form-banner">
               <div class="form-banner-text">
-                <strong>Quick Demo Presets:</strong> One-click fill for <strong>40 surplus meals</strong> or an <strong>unused clothing bundle</strong>.
+                <strong>Quick Demo Presets:</strong> One-click fill for food, books/stationery, or unused clothing.
               </div>
               <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
                 <button type="button" class="btn btn-yellow btn-sm" id="preset-40-btn">Fill 40 Meals</button>
-                <button type="button" class="btn btn-blue btn-sm" id="preset-clothing-btn">Fill Clothing Bundle</button>
+                <button type="button" class="btn btn-outline btn-sm" id="preset-stationery-btn">Fill Stationery</button>
+                <button type="button" class="btn btn-blue btn-sm" id="preset-clothing-btn">Fill Clothing</button>
               </div>
             </div>
             <form id="post-donation-form" novalidate>
@@ -253,6 +254,10 @@ window.ShareCare = window.ShareCare || {};
     if (donCat) {
       donCat.addEventListener('change', (e) => {
         category = e.target.value;
+        if (SC.app.clearRouteParam) {
+          SC.app.clearRouteParam('preset');
+          SC.app.clearRouteParam('category');
+        }
         SC.app.renderCurrentView();
       });
     }
@@ -272,6 +277,24 @@ window.ShareCare = window.ShareCare || {};
           'Vegetarian, Nut-Free, Hot Sealed Boxes, FSSAI Verified';
         container.querySelector('#don-desc').value =
           '40 freshly prepared vegetarian meal boxes left over after a lunch catering event. Hygienically packed in biodegradable sealed containers and kept warm at safe holding temperature.';
+      });
+    }
+
+    const presetStat = container.querySelector('#preset-stationery-btn');
+    if (presetStat) {
+      presetStat.addEventListener('click', () => {
+        container.querySelector('#don-cat').value = 'stationery';
+        container.querySelector('#don-title').value =
+          'Unused Ruled Notebooks, Pens & Geometry Boxes (18 Kits)';
+        container.querySelector('#don-qty').value = '18';
+        container.querySelector('#don-deadline').value = SC.utils.formatDateInputValue(120);
+        container.querySelector('#don-nb').value = 'Koramangala';
+        container.querySelector('#don-condition').value = 'Brand new / unopened stationery packs';
+        container.querySelector('#don-address').value = 'Hostel Block B, Koramangala, Bengaluru';
+        container.querySelector('#don-tags').value =
+          'Brand New, Grades 5–10, Notebooks, Geometry Kits';
+        container.querySelector('#don-desc').value =
+          '18 complete stationery kits with 180-page ruled notebooks, pencils, pens, erasers, rulers, and compass boxes ready for students.';
       });
     }
 

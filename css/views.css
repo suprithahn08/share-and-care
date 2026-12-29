@@ -544,6 +544,16 @@
   margin-bottom: 1.35rem;
 }
 
+.role-choice-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .role-choice-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
 .role-choice {
   padding: 1rem;
   border-radius: var(--radius-md);

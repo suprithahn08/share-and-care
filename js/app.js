@@ -281,10 +281,13 @@ window.ShareCare = window.ShareCare || {};
           navigate('#/home');
           break;
 
-        case 'explore-tab':
-          SC.views.explore.setTab(actionEl.getAttribute('data-tab'));
+        case 'explore-tab': {
+          const nextTab = actionEl.getAttribute('data-tab');
+          SC.views.explore.setTab(nextTab);
+          currentParams = { ...currentParams, tab: nextTab };
           renderCurrentView();
           break;
+        }
 
         case 'verify-account': {
           const id = actionEl.getAttribute('data-id');
@@ -302,21 +305,29 @@ window.ShareCare = window.ShareCare || {};
           break;
         }
 
-        case 'reg-role':
-          SC.views.register.setRole(actionEl.getAttribute('data-role'));
-          currentParams = { ...currentParams, role: actionEl.getAttribute('data-role') };
+        case 'reg-role': {
+          const nextRole = actionEl.getAttribute('data-role');
+          SC.views.register.setRole(nextRole);
+          currentParams = { role: nextRole };
           renderCurrentView();
           break;
+        }
 
-        case 'reg-donor-type':
-          SC.views.register.setDonorType(actionEl.getAttribute('data-type'));
+        case 'reg-donor-type': {
+          const nextType = actionEl.getAttribute('data-type');
+          SC.views.register.setDonorType(nextType);
+          currentParams = { role: 'donor', type: nextType };
           renderCurrentView();
           break;
+        }
 
-        case 'post-mode':
-          SC.views.post.setMode(actionEl.getAttribute('data-mode'));
+        case 'post-mode': {
+          const nextMode = actionEl.getAttribute('data-mode');
+          SC.views.post.setMode(nextMode);
+          currentParams = { type: nextMode === 'need' ? 'need' : 'donation' };
           renderCurrentView();
           break;
+        }
 
         case 'open-request-modal':
           openRequestModal(actionEl.getAttribute('data-id'));
@@ -446,10 +457,19 @@ window.ShareCare = window.ShareCare || {};
     }
   }
 
+  function clearRouteParam(key) {
+    if (currentParams && Object.prototype.hasOwnProperty.call(currentParams, key)) {
+      const next = { ...currentParams };
+      delete next[key];
+      currentParams = next;
+    }
+  }
+
   SC.app = {
     navigate,
     renderCurrentView,
     refreshChrome,
+    clearRouteParam,
   };
 
   if (document.readyState === 'loading') {

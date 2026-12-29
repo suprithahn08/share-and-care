@@ -101,11 +101,18 @@ window.ShareCare = window.ShareCare || {};
       currentDonorType = 'restaurant';
     }
 
-    const presetRestaurant = params.preset === 'restaurant' && currentRole === 'donor';
+    const presetRestaurant = params.preset === 'restaurant' && currentRole === 'donor' && currentDonorType === 'restaurant';
     const preset30Meals = params.preset === '30meals' && currentRole === 'recipient';
 
     const neighborhoods = SC.data.NEIGHBORHOODS;
-    const defaultNb = currentRole === 'recipient' ? 'Ulsoor' : 'Indiranagar';
+    const defaultNb =
+      currentRole === 'recipient'
+        ? 'Ulsoor'
+        : currentDonorType === 'student'
+        ? 'Koramangala'
+        : currentDonorType === 'community'
+        ? 'Domlur'
+        : 'Indiranagar';
 
     const defaultDocType =
       currentRole === 'recipient'
@@ -143,18 +150,30 @@ window.ShareCare = window.ShareCare || {};
               ? `
             <div class="form-banner">
               <div class="form-banner-text">
-                <strong>Fast demo fill:</strong> Populate a restaurant profile with FSSAI verification to post 40 surplus meals.
+                ${
+                  currentDonorType === 'student'
+                    ? '<strong>Fast demo fill:</strong> Populate a student donor profile with College ID to donate books &amp; stationery.'
+                    : currentDonorType === 'community'
+                    ? '<strong>Fast demo fill:</strong> Populate a clothing donor profile with masked ID to share unused clothing.'
+                    : '<strong>Fast demo fill:</strong> Populate a restaurant profile with FSSAI verification to post 40 surplus meals.'
+                }
               </div>
-              <button type="button" class="btn btn-yellow btn-sm" id="fill-restaurant-btn">Fill Restaurant Example</button>
+              ${
+                currentDonorType === 'student'
+                  ? '<button type="button" class="btn btn-blue btn-sm" id="fill-student-btn">Fill Student Example</button>'
+                  : currentDonorType === 'community'
+                  ? '<button type="button" class="btn btn-yellow btn-sm" id="fill-clothing-donor-btn">Fill Clothing Donor Example</button>'
+                  : '<button type="button" class="btn btn-yellow btn-sm" id="fill-restaurant-btn">Fill Restaurant Example</button>'
+              }
             </div>
-            <div class="role-choice-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+            <div class="role-choice-grid role-choice-grid-3">
               <button type="button" class="role-choice ${currentDonorType === 'restaurant' ? 'active' : ''}" data-action="reg-donor-type" data-type="restaurant">
                 <strong>🍽 Restaurant</strong>
                 <span>Excess food &amp; trays</span>
               </button>
               <button type="button" class="role-choice ${currentDonorType === 'student' ? 'active' : ''}" data-action="reg-donor-type" data-type="student">
-                <strong>📚 Student</strong>
-                <span>Books &amp; stationery</span>
+                <strong>📚 Stationery &amp; Books</strong>
+                <span>Student notebooks &amp; kits</span>
               </button>
               <button type="button" class="role-choice ${currentDonorType === 'community' ? 'active' : ''}" data-action="reg-donor-type" data-type="community">
                 <strong>👕 Clothing</strong>
@@ -391,6 +410,8 @@ window.ShareCare = window.ShareCare || {};
   function bindEvents(container) {
     const form = container.querySelector('#register-form');
     const fillRest = container.querySelector('#fill-restaurant-btn');
+    const fillStudent = container.querySelector('#fill-student-btn');
+    const fillClothing = container.querySelector('#fill-clothing-donor-btn');
     const fillRec = container.querySelector('#fill-recipient-btn');
     const createNeedToggle = container.querySelector('#reg-create-need');
     const needFields = container.querySelector('#reg-need-fields');
@@ -405,6 +426,32 @@ window.ShareCare = window.ShareCare || {};
         container.querySelector('#reg-address').value = '12th Main Road, Indiranagar, Bengaluru';
         container.querySelector('#reg-doc-type').value = 'FSSAI Food Safety License';
         container.querySelector('#reg-doc-number').value = 'FSSAI-2122600814';
+      });
+    }
+
+    if (fillStudent) {
+      fillStudent.addEventListener('click', () => {
+        container.querySelector('#reg-name').value = 'Priya Nair (RV College)';
+        container.querySelector('#reg-contact').value = 'Priya Nair';
+        container.querySelector('#reg-phone').value = '+91 97412 66304';
+        container.querySelector('#reg-email').value = 'priya.nair@college.example';
+        container.querySelector('#reg-nb').value = 'Koramangala';
+        container.querySelector('#reg-address').value = 'Hostel Block B, Koramangala, Bengaluru';
+        container.querySelector('#reg-doc-type').value = 'College / Student ID';
+        container.querySelector('#reg-doc-number').value = 'RVC-2026-EC114';
+      });
+    }
+
+    if (fillClothing) {
+      fillClothing.addEventListener('click', () => {
+        container.querySelector('#reg-name').value = 'Sunshine Apartments Closet Drive';
+        container.querySelector('#reg-contact').value = 'Deepa Rao';
+        container.querySelector('#reg-phone').value = '+91 98445 77109';
+        container.querySelector('#reg-email').value = 'closetdrive@sunshine.example';
+        container.querySelector('#reg-nb').value = 'Domlur';
+        container.querySelector('#reg-address').value = '2nd Stage, Domlur Layout, Bengaluru';
+        container.querySelector('#reg-doc-type').value = 'Government ID (Masked)';
+        container.querySelector('#reg-doc-number').value = 'ID-KA-XXXX-8204';
       });
     }
 
@@ -491,7 +538,7 @@ window.ShareCare = window.ShareCare || {};
           );
           SC.app.navigate(
             account.donorType === 'student'
-              ? '#/post?type=donation&category=books'
+              ? '#/post?type=donation&category=stationery'
               : account.donorType === 'community'
               ? '#/post?type=donation&category=clothing'
               : '#/post?type=donation&preset=40meals'
