@@ -1,6 +1,7 @@
 /* =========================================================
-   Share & Care — Registration View
-   Open as a Donor (Restaurant / Student) OR Open as a Recipient (Orphanage)
+   ShareHope — Happy Connections | Registration & Verification Column View
+   Open as Donor (Restaurant / Student / Clothing) or Recipient (Orphanage)
+   with live side-by-side Verification Column
    ========================================================= */
 
 window.ShareCare = window.ShareCare || {};
@@ -13,35 +14,118 @@ window.ShareCare = window.ShareCare || {};
   let currentRole = 'donor';
   let currentDonorType = 'restaurant';
 
+  function renderVerificationColumn() {
+    const accounts = SC.store.getState().accounts;
+    const verified = accounts.filter((a) => a.verificationStatus === 'verified').length;
+    const pending = accounts.filter((a) => a.verificationStatus === 'pending').length;
+
+    return `
+      <aside class="verify-column-card" aria-label="Registration and Verification column">
+        <div class="verify-column-head">
+          <div>
+            <div class="eyebrow" style="margin-bottom:0.2rem;">${ICONS.badgeCheck} Registration &amp; Verification</div>
+            <h2 style="font-family:var(--font-display);font-size:1.3rem;color:var(--sage-900);">Live Verification Queue</h2>
+          </div>
+          <a href="#/verify" class="btn btn-blue btn-sm">Full Table →</a>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;">
+          <div style="padding:0.7rem 0.85rem;border-radius:var(--radius-md);background:var(--sage-50);border:1px solid rgba(22,163,74,0.28);">
+            <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--sage-800);">Verified</div>
+            <div class="font-display tabular" style="font-size:1.6rem;font-weight:700;color:var(--sage-900);">${verified}</div>
+          </div>
+          <div style="padding:0.7rem 0.85rem;border-radius:var(--radius-md);background:var(--yellow-100);border:1px solid var(--yellow-500);">
+            <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--yellow-700);">Pending Check</div>
+            <div class="font-display tabular" style="font-size:1.6rem;font-weight:700;color:var(--ink);">${pending}</div>
+          </div>
+        </div>
+
+        <div class="verify-account-list">
+          ${accounts
+            .slice()
+            .sort((a, b) => {
+              const order = { pending: 0, rejected: 1, verified: 2 };
+              return (order[a.verificationStatus] ?? 0) - (order[b.verificationStatus] ?? 0);
+            })
+            .map((acc) => {
+              const vStatus = acc.verificationStatus || 'pending';
+              const roleText =
+                acc.role === 'recipient'
+                  ? 'Orphanage'
+                  : acc.donorType === 'student'
+                  ? 'Student'
+                  : acc.donorType === 'community'
+                  ? 'Clothing Donor'
+                  : 'Restaurant';
+              return `
+                <div class="verify-item is-${escapeHtml(vStatus)}">
+                  <div class="verify-item-top">
+                    <div style="min-width:0;">
+                      <strong style="font-size:0.9rem;color:var(--ink);">${escapeHtml(acc.name)}</strong>
+                      <div style="font-size:0.75rem;color:var(--ink-muted);">
+                        ${escapeHtml(acc.registrationId || 'SH-MEM')} · ${escapeHtml(roleText)} · ${escapeHtml(acc.neighborhood)}
+                      </div>
+                    </div>
+                    ${SC.components.verificationBadge(vStatus)}
+                  </div>
+                  <div class="verify-item-meta">
+                    <span><strong>Doc:</strong> ${escapeHtml(acc.docType || 'ID Submitted')} (${escapeHtml(acc.docNumber || '—')})</span>
+                  </div>
+                  <div class="verify-item-actions">
+                    ${
+                      vStatus !== 'verified'
+                        ? `<button type="button" class="btn btn-primary btn-sm" data-action="verify-account" data-id="${escapeHtml(acc.id)}" data-status="verified">${ICONS.check} Approve &amp; Verify</button>`
+                        : `<button type="button" class="btn btn-outline btn-sm" data-action="verify-account" data-id="${escapeHtml(acc.id)}" data-status="pending">Mark Pending</button>`
+                    }
+                    <button type="button" class="btn btn-ghost btn-sm" data-action="switch-account" data-id="${escapeHtml(acc.id)}">Use Account</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+
+        <p style="font-size:0.78rem;color:var(--ink-muted);">
+          New registrations appear immediately in this column as <strong>Pending Review</strong> (unless fast-verified below). Click <strong>Approve &amp; Verify</strong> to award the green Verified badge across ShareHope.
+        </p>
+      </aside>
+    `;
+  }
+
   function render(params) {
     if (params.role === 'recipient') currentRole = 'recipient';
     else if (params.role === 'donor') currentRole = 'donor';
-    if (params.type === 'student') currentDonorType = 'student';
-    else if (params.preset === 'restaurant' || params.type === 'restaurant') currentDonorType = 'restaurant';
+    if (params.type === 'student' || params.type === 'community' || params.type === 'restaurant') {
+      currentDonorType = params.type;
+    } else if (params.preset === 'restaurant') {
+      currentDonorType = 'restaurant';
+    }
 
     const presetRestaurant = params.preset === 'restaurant' && currentRole === 'donor';
     const preset30Meals = params.preset === '30meals' && currentRole === 'recipient';
 
     const neighborhoods = SC.data.NEIGHBORHOODS;
-    const defaultNb =
+    const defaultNb = currentRole === 'recipient' ? 'Ulsoor' : 'Indiranagar';
+
+    const defaultDocType =
       currentRole === 'recipient'
-        ? 'Ulsoor' // ~1.4 km from Indiranagar so a restaurant in Indiranagar gets a realistic super-close match!
-        : 'Indiranagar';
+        ? 'NGO Darpan / 80G Reg.'
+        : currentDonorType === 'student'
+        ? 'College / Student ID'
+        : currentDonorType === 'community'
+        ? 'Government ID (Masked)'
+        : 'FSSAI Food Safety License';
 
     return `
       <div class="page-header">
         <div class="container page-header-row">
           <div>
-            <div class="eyebrow">Join the Network</div>
+            <div class="eyebrow">ShareHope · Happy Connections</div>
             <h1 class="page-title">
               ${currentRole === 'donor' ? 'Open as a Donor' : 'Open as a Recipient'}
             </h1>
             <p class="page-subtitle">
-              ${
-                currentRole === 'donor'
-                  ? 'Register your restaurant, café, or student profile to post surplus food, books, or stationery and get matched to verified orphanages nearby.'
-                  : 'Register your orphanage or community learning home to list urgent meal or study-supply needs and receive SmartMatch recommendations.'
-              }
+              Register on the left with verification details, and inspect or approve registered members live in the <strong>Registration &amp; Verification column</strong> on the right.
             </p>
           </div>
           <div class="segmented" role="tablist" aria-label="Account role">
@@ -52,63 +136,36 @@ window.ShareCare = window.ShareCare || {};
       </div>
 
       <div class="container register-layout">
-        <aside class="register-aside">
-          <div class="card card-soft">
-            <div class="eyebrow" style="margin-bottom:0.35rem;">${currentRole === 'donor' ? 'For Donors' : 'For Recipients'}</div>
-            <h3 style="font-family:var(--font-display);font-size:1.3rem;color:var(--sage-900);">
-              ${currentRole === 'donor' ? 'Turn today’s surplus into nourishment & learning' : 'Receive safe, timely donations matched to your needs'}
-            </h3>
-            <ul class="benefit-list">
-              ${
-                currentRole === 'donor'
-                  ? `
-                <li><span class="benefit-check">✓</span><span>Post <strong>40+ surplus meals</strong> with clear collection deadlines and food tags.</span></li>
-                <li><span class="benefit-check">✓</span><span>Students can donate textbooks, notebooks, and stationery kits in 60 seconds.</span></li>
-                <li><span class="benefit-check">✓</span><span><strong>SmartMatch</strong> recommends the closest urgent orphanage with full score transparency.</span></li>
-                <li><span class="benefit-check">✓</span><span>Track handover from <strong>Accepted</strong> to <strong>Pickup Confirmed</strong> to <strong>Collected</strong>.</span></li>
-              `
-                  : `
-                <li><span class="benefit-check">✓</span><span>Register your home and immediately declare an urgent need (e.g., <strong>30 meals</strong>).</span></li>
-                <li><span class="benefit-check">✓</span><span>SmartMatch calculates real neighborhood distance, coverage fit, and urgency.</span></li>
-                <li><span class="benefit-check">✓</span><span>Accept suitable donation proposals and coordinate pickups cleanly.</span></li>
-                <li><span class="benefit-check">✓</span><span>Every collected delivery automatically updates your community Impact ledger.</span></li>
-              `
-              }
-            </ul>
-          </div>
-          <div class="card">
-            <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);margin-bottom:0.4rem;">Quick Demo Tip</div>
-            <p style="font-size:0.88rem;color:var(--ink-secondary);">
-              Already registered? Use the <strong>account switcher</strong> in the top-right header anytime to hop between Donor and Recipient views — or open two browser tabs side by side to watch changes sync live.
-            </p>
-          </div>
-        </aside>
-
+        <!-- Left Column: Registration Form -->
         <div class="form-card">
           ${
             currentRole === 'donor'
               ? `
             <div class="form-banner">
               <div class="form-banner-text">
-                <strong>Fast demo fill:</strong> Populate a sample restaurant profile to jump right into posting 40 surplus meals.
+                <strong>Fast demo fill:</strong> Populate a restaurant profile with FSSAI verification to post 40 surplus meals.
               </div>
-              <button type="button" class="btn btn-terra btn-sm" id="fill-restaurant-btn">Fill Restaurant Example</button>
+              <button type="button" class="btn btn-yellow btn-sm" id="fill-restaurant-btn">Fill Restaurant Example</button>
             </div>
-            <div class="role-choice-grid">
+            <div class="role-choice-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
               <button type="button" class="role-choice ${currentDonorType === 'restaurant' ? 'active' : ''}" data-action="reg-donor-type" data-type="restaurant">
-                <strong>🍽 Restaurant / Bakery / Café</strong>
-                <span>Donate excess cooked meals, trays, or same-day baked items</span>
+                <strong>🍽 Restaurant</strong>
+                <span>Excess food &amp; trays</span>
               </button>
               <button type="button" class="role-choice ${currentDonorType === 'student' ? 'active' : ''}" data-action="reg-donor-type" data-type="student">
-                <strong>📚 Student / Campus Group</strong>
-                <span>Donate unused textbooks, notebooks &amp; stationery kits</span>
+                <strong>📚 Student</strong>
+                <span>Books &amp; stationery</span>
+              </button>
+              <button type="button" class="role-choice ${currentDonorType === 'community' ? 'active' : ''}" data-action="reg-donor-type" data-type="community">
+                <strong>👕 Clothing</strong>
+                <span>Unused apparel &amp; wear</span>
               </button>
             </div>
           `
               : `
             <div class="form-banner sage">
               <div class="form-banner-text">
-                <strong>Fast demo fill:</strong> Pre-fill an orphanage in <strong>Ulsoor</strong> (~1.4 km from Indiranagar) that urgently needs <strong>30 meals</strong>.
+                <strong>Fast demo fill:</strong> Pre-fill an orphanage in <strong>Ulsoor</strong> (~1.4 km from Indiranagar) needing <strong>30 meals</strong> + NGO Darpan ID.
               </div>
               <button type="button" class="btn btn-primary btn-sm" id="fill-recipient-btn">Fill 30-Meal Org Example</button>
             </div>
@@ -124,6 +181,8 @@ window.ShareCare = window.ShareCare || {};
                       ? 'Organisation / Orphanage Name'
                       : currentDonorType === 'student'
                       ? 'Full Name / Student Club'
+                      : currentDonorType === 'community'
+                      ? 'Name / Clothing Drive Group'
                       : 'Restaurant / Business Name'
                   }<span class="req">*</span>
                 </label>
@@ -133,6 +192,8 @@ window.ShareCare = window.ShareCare || {};
                       ? "e.g., Hope Haven Children's Home"
                       : currentDonorType === 'student'
                       ? 'e.g., Priya Nair (RV College)'
+                      : currentDonorType === 'community'
+                      ? 'e.g., Sunshine Apartments Closet Drive'
                       : 'e.g., Saffron Courtyard Kitchen'
                   }"
                   value="${
@@ -184,7 +245,7 @@ window.ShareCare = window.ShareCare || {};
               </div>
 
               <div class="form-field">
-                <label class="form-label" for="reg-nb">Neighborhood (for SmartMatch distance)<span class="req">*</span></label>
+                <label class="form-label" for="reg-nb">Neighborhood (SmartMatch)<span class="req">*</span></label>
                 <select id="reg-nb" name="neighborhood" class="select">
                   ${neighborhoods
                     .map(
@@ -208,32 +269,57 @@ window.ShareCare = window.ShareCare || {};
                   }" />
               </div>
 
+              <!-- Explicit Verification Document Section -->
+              <div class="form-field full" style="padding:0.95rem;border-radius:var(--radius-md);background:var(--yellow-100);border:1.5px solid var(--border-strong);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.9rem;">
+                <div class="form-field full" style="margin-bottom:-0.25rem;">
+                  <strong style="font-size:0.86rem;color:var(--sage-900);">Verification Details (Required for Trust Badge)</strong>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="reg-doc-type">Verification Document Type<span class="req">*</span></label>
+                  <select id="reg-doc-type" name="docType" class="select">
+                    <option value="FSSAI Food Safety License" ${defaultDocType === 'FSSAI Food Safety License' ? 'selected' : ''}>FSSAI Food Safety License</option>
+                    <option value="NGO Darpan / 80G Reg." ${defaultDocType === 'NGO Darpan / 80G Reg.' ? 'selected' : ''}>NGO Darpan / 80G Reg.</option>
+                    <option value="Trust Deed & 12A Reg." ${defaultDocType === 'Trust Deed & 12A Reg.' ? 'selected' : ''}>Trust Deed &amp; 12A Reg.</option>
+                    <option value="College / Student ID" ${defaultDocType === 'College / Student ID' ? 'selected' : ''}>College / Student ID</option>
+                    <option value="Government ID (Masked)" ${defaultDocType === 'Government ID (Masked)' ? 'selected' : ''}>Government ID (Masked)</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="reg-doc-number">Document / Registration ID<span class="req">*</span></label>
+                  <input id="reg-doc-number" name="docNumber" class="input" required
+                    placeholder="e.g., FSSAI-2122600814 / KA/2026/00921"
+                    value="${
+                      presetRestaurant
+                        ? 'FSSAI-2122600814'
+                        : preset30Meals
+                        ? 'KA/2026/0381920'
+                        : ''
+                    }" />
+                </div>
+                <div class="form-field full">
+                  <label class="checkbox-row" style="background:#fff;border-color:var(--border-strong);">
+                    <input type="checkbox" id="reg-auto-verify" name="autoVerify" />
+                    <span>
+                      <strong>Fast-verify this demo account immediately</strong>
+                      <div class="form-hint">Leave unchecked to add as <em>Pending Review</em> so you can approve it manually in the Verification column.</div>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
               ${
-                currentRole === 'donor' && currentDonorType === 'restaurant'
+                currentRole === 'recipient'
                   ? `
-                <div class="form-field full">
-                  <label class="form-label" for="reg-license">Food Safety / FSSAI Number (Optional)</label>
-                  <input id="reg-license" name="license" class="input" placeholder="e.g., FSSAI-2122600814" value="${presetRestaurant ? 'FSSAI-2122600814' : ''}" />
-                </div>
-              `
-                  : currentRole === 'donor' && currentDonorType === 'student'
-                  ? `
-                <div class="form-field full">
-                  <label class="form-label" for="reg-school">School / College / Community Group</label>
-                  <input id="reg-school" name="school" class="input" placeholder="e.g., St. Joseph's University" />
-                </div>
-              `
-                  : `
                 <div class="form-field">
                   <label class="form-label" for="reg-children">Children Supported</label>
                   <input id="reg-children" name="childrenCount" type="number" min="1" max="500" class="input" value="${preset30Meals ? '34' : '30'}" />
                 </div>
                 <div class="form-field">
                   <label class="form-label" for="reg-dietary">Dietary / Supply Preference</label>
-                  <input id="reg-dietary" name="dietaryPreference" class="input" value="${preset30Meals ? 'Vegetarian meals preferred' : ''}" placeholder="e.g., Vegetarian meals preferred" />
+                  <input id="reg-dietary" name="dietaryPreference" class="input" value="${preset30Meals ? 'Vegetarian meals preferred' : ''}" placeholder="e.g., Vegetarian meals / ages 6–13 clothes" />
                 </div>
 
-                <div class="form-field full" style="margin-top:0.35rem;">
+                <div class="form-field full" style="margin-top:0.25rem;">
                   <label class="checkbox-row">
                     <input type="checkbox" id="reg-create-need" name="createNeedNow" checked />
                     <span>
@@ -252,6 +338,7 @@ window.ShareCare = window.ShareCare || {};
                     <label class="form-label" for="reg-need-cat">Category Needed</label>
                     <select id="reg-need-cat" name="needCategory" class="select">
                       <option value="food" selected>Food &amp; Meals</option>
+                      <option value="clothing">Unused Clothing</option>
                       <option value="books">Books</option>
                       <option value="stationery">Stationery Kits</option>
                     </select>
@@ -274,16 +361,17 @@ window.ShareCare = window.ShareCare || {};
                   </div>
                   <div class="form-field full">
                     <label class="form-label" for="reg-need-notes">Special Notes</label>
-                    <input id="reg-need-notes" name="needNotes" class="input" value="Vegetarian preferred; pickup van ready within 15 minutes." placeholder="Allergies, pickup capability, grade levels..." />
+                    <input id="reg-need-notes" name="needNotes" class="input" value="Vegetarian preferred; pickup van ready within 15 minutes." placeholder="Allergies, pickup capability, clothing sizes..." />
                   </div>
                 </div>
               `
+                  : ''
               }
             </div>
 
             <div class="form-actions">
-              <a href="#/home" class="btn btn-ghost btn-sm">Cancel</a>
-              <button type="submit" class="btn ${currentRole === 'donor' ? 'btn-terra' : 'btn-primary'} btn-lg">
+              <a href="#/verify" class="btn btn-ghost btn-sm">Open Full Verification Table</a>
+              <button type="submit" class="btn ${currentRole === 'donor' ? 'btn-yellow' : 'btn-primary'} btn-lg">
                 ${
                   currentRole === 'donor'
                     ? `Register &amp; Post Donation ${ICONS.arrowRight}`
@@ -293,6 +381,9 @@ window.ShareCare = window.ShareCare || {};
             </div>
           </form>
         </div>
+
+        <!-- Right Column: Live Registration & Verification Column -->
+        ${renderVerificationColumn()}
       </div>
     `;
   }
@@ -312,8 +403,8 @@ window.ShareCare = window.ShareCare || {};
         container.querySelector('#reg-email').value = 'kitchen@saffroncourtyard.example';
         container.querySelector('#reg-nb').value = 'Indiranagar';
         container.querySelector('#reg-address').value = '12th Main Road, Indiranagar, Bengaluru';
-        const lic = container.querySelector('#reg-license');
-        if (lic) lic.value = 'FSSAI-2122600814';
+        container.querySelector('#reg-doc-type').value = 'FSSAI Food Safety License';
+        container.querySelector('#reg-doc-number').value = 'FSSAI-2122600814';
       });
     }
 
@@ -325,6 +416,8 @@ window.ShareCare = window.ShareCare || {};
         container.querySelector('#reg-email').value = 'care@hopehaven.example';
         container.querySelector('#reg-nb').value = 'Ulsoor';
         container.querySelector('#reg-address').value = 'Cambridge Layout, Ulsoor, Bengaluru';
+        container.querySelector('#reg-doc-type').value = 'NGO Darpan / 80G Reg.';
+        container.querySelector('#reg-doc-number').value = 'KA/2026/0381920';
         container.querySelector('#reg-children').value = '34';
         container.querySelector('#reg-dietary').value = 'Vegetarian meals preferred';
         container.querySelector('#reg-need-title').value = 'Urgent Dinner Meals for 30 Children';
@@ -353,11 +446,14 @@ window.ShareCare = window.ShareCare || {};
         const contactName = String(fd.get('contactName') || '').trim();
         const email = String(fd.get('email') || '').trim();
         const phone = String(fd.get('phone') || '').trim();
+        const docNumber = String(fd.get('docNumber') || '').trim();
 
-        if (!name || !contactName || !email || !phone) {
-          SC.components.showToast('Missing details', 'Please fill in all required fields marked with *.', {
-            variant: 'terra',
-          });
+        if (!name || !contactName || !email || !phone || !docNumber) {
+          SC.components.showToast(
+            'Missing required details',
+            'Complete all required fields including Document / Registration ID.',
+            { variant: 'terra' }
+          );
           return;
         }
 
@@ -370,8 +466,9 @@ window.ShareCare = window.ShareCare || {};
           phone,
           neighborhood: fd.get('neighborhood'),
           address: fd.get('address'),
-          license: fd.get('license'),
-          school: fd.get('school'),
+          docType: fd.get('docType'),
+          docNumber,
+          autoVerify: Boolean(fd.get('autoVerify')),
           childrenCount: fd.get('childrenCount'),
           dietaryPreference: fd.get('dietaryPreference'),
           createNeedNow: currentRole === 'recipient' && Boolean(createNeedToggle && createNeedToggle.checked),
@@ -385,24 +482,27 @@ window.ShareCare = window.ShareCare || {};
 
         SC.app.refreshChrome();
 
+        const verNote = account.verified ? 'Verified ✓' : 'Pending Review (approve anytime in Verify)';
         if (account.role === 'donor') {
           SC.components.showToast(
-            'Donor account registered!',
-            `Signed in as ${account.name}. Now post your surplus meals with a collection deadline.`,
-            { variant: 'success' }
+            'Donor registered!',
+            `${account.registrationId} · ${verNote}. Post your donation next!`,
+            { variant: 'success', linkHref: '#/verify', linkLabel: 'Open Verify' }
           );
           SC.app.navigate(
             account.donorType === 'student'
               ? '#/post?type=donation&category=books'
+              : account.donorType === 'community'
+              ? '#/post?type=donation&category=clothing'
               : '#/post?type=donation&preset=40meals'
           );
         } else {
           SC.components.showToast(
             'Organisation registered!',
             createdNeed
-              ? `${account.name} is live with a need for ${createdNeed.quantity} ${createdNeed.unit}. See SmartMatch recommendations!`
-              : `Signed in as ${account.name}.`,
-            { variant: 'success' }
+              ? `${account.registrationId} (${verNote}) posted need for ${createdNeed.quantity} ${createdNeed.unit}.`
+              : `${account.registrationId} · ${verNote}.`,
+            { variant: 'success', linkHref: '#/verify', linkLabel: 'Approve in Verify' }
           );
           SC.app.navigate('#/smartmatch');
         }

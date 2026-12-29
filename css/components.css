@@ -44,21 +44,28 @@
   box-shadow: 0 4px 12px rgba(27, 63, 52, 0.28);
 }
 
+.btn-yellow,
 .btn-terra {
-  background: var(--terra-500);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(212, 101, 59, 0.25);
+  background: var(--yellow-400);
+  color: var(--ink);
+  border-color: var(--yellow-500);
+  box-shadow: 0 3px 10px rgba(202, 138, 4, 0.28);
 }
 
+.btn-yellow:hover,
 .btn-terra:hover {
-  background: var(--terra-600);
+  background: var(--yellow-500);
+  color: var(--ink);
 }
 
+.btn-blue,
 .btn-slate {
   background: var(--slate-600);
   color: #fff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.24);
 }
 
+.btn-blue:hover,
 .btn-slate:hover {
   background: var(--slate-700);
 }
@@ -114,7 +121,7 @@
   display: none;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1080px) {
   .mobile-menu-btn {
     display: inline-grid;
   }
@@ -147,18 +154,44 @@
 }
 
 .badge-food {
-  background: var(--terra-100);
-  color: var(--terra-700);
+  background: var(--sage-100);
+  color: var(--sage-900);
+  border: 1px solid rgba(21, 128, 61, 0.18);
 }
 
 .badge-books {
   background: var(--slate-100);
   color: var(--slate-700);
+  border: 1px solid rgba(37, 99, 235, 0.18);
 }
 
 .badge-stationery {
+  background: var(--yellow-200);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+}
+
+.badge-clothing {
+  background: var(--yellow-300);
+  color: var(--ink);
+  border: 1px solid var(--yellow-600);
+}
+
+.badge-verified {
   background: var(--sage-100);
   color: var(--sage-800);
+  border: 1px solid rgba(22, 163, 74, 0.28);
+}
+
+.badge-pending {
+  background: var(--yellow-200);
+  color: var(--yellow-700);
+  border: 1px solid var(--yellow-500);
+}
+
+.badge-rejected {
+  background: var(--danger-100);
+  color: var(--danger-700);
 }
 
 .badge-critical {
@@ -275,7 +308,8 @@
 }
 
 .role-avatar.donor {
-  background: var(--terra-500);
+  background: var(--yellow-500);
+  color: var(--ink);
 }
 
 .role-avatar.student {
@@ -566,11 +600,16 @@
 }
 
 .progress-fill.terra {
-  background: var(--terra-500);
+  background: var(--yellow-500);
 }
 
+.progress-fill.blue,
 .progress-fill.slate {
   background: var(--slate-600);
+}
+
+.progress-fill.green {
+  background: var(--sage-600);
 }
 
 .progress-label {
@@ -939,22 +978,22 @@
   gap: 0.55rem;
   padding: 0.62rem 1rem;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--sage-800);
-  background: var(--sage-900);
-  color: #fff;
+  border: 1.5px solid var(--yellow-600);
+  background: var(--yellow-400);
+  color: var(--ink);
   font-size: 0.84rem;
-  font-weight: 700;
+  font-weight: 800;
   box-shadow: var(--shadow-lg);
   transition: transform var(--transition), background var(--transition);
 }
 
 .demo-dock-toggle:hover {
-  background: var(--sage-700);
+  background: var(--yellow-500);
   transform: translateY(-1px);
 }
 
 .demo-dock-progress {
-  background: var(--terra-500);
+  background: var(--slate-600);
   color: #fff;
   border-radius: var(--radius-pill);
   padding: 0.14rem 0.5rem;

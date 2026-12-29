@@ -38,40 +38,40 @@ window.ShareCare = window.ShareCare || {};
       <section class="hero-section">
         <div class="container hero-grid">
           <div>
-            <span class="hero-pill">${ICONS.sparkles} SmartMatch Community Network · Live Demo</span>
+            <span class="hero-pill">${ICONS.sparkles} ShareHope · Happy Connections</span>
             <h1 class="hero-title">
-              Good food &amp; books belong in <em>caring hands</em>, never wasted.
+              Food, books &amp; clothes belong in <em>happy hands</em>, never wasted.
             </h1>
             <p class="hero-lead">
-              Share &amp; Care connects local restaurants donating fresh surplus meals and students passing on unused textbooks and stationery with orphanages in real time — matched intelligently by need, distance, and urgency.
+              <strong>ShareHope</strong> creates Happy Connections between restaurants donating excess meals, students sharing unused books and stationery, and families donating clean unused clothing to verified orphanages — powered by SmartMatch.
             </p>
             <div class="hero-cta-row">
-              <a href="#/register?role=donor&preset=restaurant" class="btn btn-terra btn-lg">
+              <a href="#/register?role=donor&preset=restaurant" class="btn btn-yellow btn-lg">
                 ${ICONS.utensils} Open as a Donor
               </a>
               <a href="#/register?role=recipient&preset=30meals" class="btn btn-primary btn-lg">
                 ${ICONS.home} Open as a Recipient
               </a>
-              <a href="#/smartmatch" class="btn btn-outline btn-lg">
-                ${ICONS.sparkles} Show SmartMatch
+              <a href="#/verify" class="btn btn-blue btn-lg">
+                ${ICONS.badgeCheck} Registration &amp; Verify
               </a>
             </div>
             <div class="hero-stats-inline">
               <div>
                 <div class="hero-stat-num tabular">${SC.utils.formatNumber(impact.meals)}</div>
-                <div class="hero-stat-label">Surplus meals rescued</div>
+                <div class="hero-stat-label">Meals rescued</div>
               </div>
               <div>
                 <div class="hero-stat-num tabular">${SC.utils.formatNumber(impact.eduTotal)}</div>
-                <div class="hero-stat-label">Books &amp; kits shared</div>
+                <div class="hero-stat-label">Books &amp; kits</div>
               </div>
               <div>
-                <div class="hero-stat-num tabular">${impact.co2Kg} kg</div>
-                <div class="hero-stat-label">CO₂e avoided</div>
+                <div class="hero-stat-num tabular">${SC.utils.formatNumber(impact.clothing)}</div>
+                <div class="hero-stat-label">Clothing items</div>
               </div>
               <div>
-                <div class="hero-stat-num tabular">${impact.recipientsServed}</div>
-                <div class="hero-stat-label">Homes served</div>
+                <div class="hero-stat-num tabular">${impact.verifiedCount}</div>
+                <div class="hero-stat-label">Verified members</div>
               </div>
             </div>
           </div>
@@ -105,23 +105,23 @@ window.ShareCare = window.ShareCare || {};
             <div class="role-entry-icon terra">${ICONS.utensils}</div>
             <h3>Share Surplus as a Donor</h3>
             <p>
-              Restaurants, cafés, and bakeries post excess cooked meals with safe collection deadlines. Students and alumni donate clean textbooks, notebooks, and stationery kits in under a minute.
+              Restaurants post excess cooked meals with safe deadlines; students donate textbooks and stationery; families pass on clean unused clothing &amp; winter wear — all backed by verified profiles.
             </p>
-            <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.35rem;">
-              <a href="#/register?role=donor&preset=restaurant" class="btn btn-terra btn-sm">Register Restaurant</a>
-              <a href="#/register?role=donor&type=student" class="btn btn-outline btn-sm">Register as Student</a>
-              <a href="#/post?type=donation&preset=40meals" class="btn btn-ghost btn-sm">Post 40 Meals →</a>
+            <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin-top:0.35rem;">
+              <a href="#/register?role=donor&preset=restaurant" class="btn btn-yellow btn-sm">Register Restaurant</a>
+              <a href="#/post?type=donation&category=clothing" class="btn btn-blue btn-sm">Donate Clothing</a>
+              <a href="#/post?type=donation&preset=40meals" class="btn btn-outline btn-sm">Post 40 Meals →</a>
             </div>
           </div>
           <div class="role-entry-card recipient-accent">
             <div class="role-entry-icon sage">${ICONS.home}</div>
             <h3>Receive Support as an Orphanage</h3>
             <p>
-              Orphanages and learning shelters list urgent meal or study-supply needs, receive SmartMatch recommendations, accept suitable donations, confirm pickups, and track every handover.
+              Orphanages and learning shelters register with NGO verification, list meal, clothing, or book needs, receive SmartMatch recommendations, confirm pickups, and update live impact.
             </p>
-            <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.35rem;">
-              <a href="#/register?role=recipient&preset=30meals" class="btn btn-primary btn-sm">Register Organisation</a>
-              <a href="#/post?type=need&preset=30meals" class="btn btn-outline btn-sm">Post 30-Meal Need</a>
+            <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin-top:0.35rem;">
+              <a href="#/register?role=recipient&preset=30meals" class="btn btn-primary btn-sm">Register &amp; Verify</a>
+              <a href="#/verify" class="btn btn-outline btn-sm">Verification Queue</a>
               <a href="#/tracking" class="btn btn-ghost btn-sm">Live Tracking →</a>
             </div>
           </div>
@@ -135,7 +135,7 @@ window.ShareCare = window.ShareCare || {};
             <div class="section-head" style="margin-bottom:0.4rem;">
               <div>
                 <div class="eyebrow">Live Interactive Walkthrough · ${doneCount}/6 completed</div>
-                <h2 class="section-title" style="font-size:1.55rem;">Try the complete Share &amp; Care journey</h2>
+                <h2 class="section-title" style="font-size:1.55rem;">Try the complete ShareHope journey</h2>
               </div>
               <a href="#/impact" class="btn btn-outline btn-sm">Jump to Impact Dashboard ${ICONS.arrowRight}</a>
             </div>
@@ -159,42 +159,55 @@ window.ShareCare = window.ShareCare || {};
         </div>
       </section>
 
-      <!-- Two Pillars / Categories -->
+      <!-- Three Pillars / Categories -->
       <section class="section">
         <div class="container">
           <div class="section-head">
             <div>
-              <div class="eyebrow">Two Ways to Give</div>
-              <h2 class="section-title">Nourishing bodies &amp; nurturing minds</h2>
+              <div class="eyebrow">Three Ways to Give</div>
+              <h2 class="section-title">Nourishment, learning &amp; warmth</h2>
             </div>
           </div>
-          <div class="grid-2">
-            <div class="category-card">
+          <div class="category-grid-3">
+            <div class="category-card-v">
               <img src="assets/category-food.jpg" alt="Healthy cooked vegetarian surplus meals packed in eco-friendly trays" />
               <div class="category-card-body">
                 ${SC.components.categoryBadge('food')}
                 <h3>Excess Restaurant Meals</h3>
-                <p style="font-size:0.9rem;color:var(--ink-secondary);">
-                  Hot trays, lunchboxes, and same-day bakery goods rescued before collection deadlines and routed to the nearest hungry kitchen.
+                <p style="font-size:0.89rem;color:var(--ink-secondary);">
+                  Hot trays, lunchboxes, and same-day bakery goods rescued before collection deadlines and routed to nearby kitchens.
                 </p>
-                <div style="margin-top:0.25rem;">
-                  <a href="#/explore?category=food" class="btn btn-outline btn-sm">Browse Food Listings ${ICONS.arrowRight}</a>
+                <div style="margin-top:auto;padding-top:0.35rem;">
+                  <a href="#/explore?category=food" class="btn btn-outline btn-sm">Browse Food ${ICONS.arrowRight}</a>
                 </div>
               </div>
             </div>
-            <div class="category-card">
+            <div class="category-card-v">
               <img src="assets/category-books.jpg" alt="Tied stack of textbooks, notebooks, wooden pencils and canvas tote bag" />
               <div class="category-card-body">
-                <div style="display:flex;gap:0.4rem;">
+                <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
                   ${SC.components.categoryBadge('books')}
                   ${SC.components.categoryBadge('stationery')}
                 </div>
                 <h3>Student Books &amp; Stationery</h3>
-                <p style="font-size:0.9rem;color:var(--ink-secondary);">
-                  NCERT textbooks, storybooks, ruled notebooks, geometry boxes, and art kits donated by college and school students.
+                <p style="font-size:0.89rem;color:var(--ink-secondary);">
+                  NCERT textbooks, storybooks, ruled notebooks, geometry boxes, and art kits donated by students and alumni.
                 </p>
-                <div style="margin-top:0.25rem;">
+                <div style="margin-top:auto;padding-top:0.35rem;">
                   <a href="#/explore?category=books" class="btn btn-outline btn-sm">Browse Study Supplies ${ICONS.arrowRight}</a>
+                </div>
+              </div>
+            </div>
+            <div class="category-card-v">
+              <img src="assets/category-clothing.svg" alt="Neatly folded unused yellow sweater, green cardigan, cream shirt and blue denim clothing for donation" />
+              <div class="category-card-body">
+                ${SC.components.categoryBadge('clothing')}
+                <h3>Unused Clothing &amp; Warm Wear</h3>
+                <p style="font-size:0.89rem;color:var(--ink-secondary);">
+                  Clean cotton shirts, kids' casual wear, winter hoodies, shawls, and socks sorted by age group for children's homes.
+                </p>
+                <div style="margin-top:auto;padding-top:0.35rem;">
+                  <a href="#/explore?category=clothing" class="btn btn-yellow btn-sm">Browse Clothing ${ICONS.arrowRight}</a>
                 </div>
               </div>
             </div>

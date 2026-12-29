@@ -39,7 +39,7 @@ window.ShareCare = window.ShareCare || {};
             <div class="eyebrow">Discover &amp; Connect</div>
             <h1 class="page-title">Explore donations &amp; orphanage needs</h1>
             <p class="page-subtitle">
-              Search fresh surplus meals, textbooks, and stationery kits — or browse open requests from registered children’s homes. Distance is calculated from <strong>${escapeHtml(active.name)} (${escapeHtml(active.neighborhood)})</strong>.
+              Search surplus meals, textbooks, stationery kits, and <strong>unused clothing</strong> — or browse open requests from verified children’s homes. Distance is calculated from <strong>${escapeHtml(active.name)} (${escapeHtml(active.neighborhood)})</strong>.
             </p>
           </div>
           <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
@@ -66,8 +66,8 @@ window.ShareCare = window.ShareCare || {};
             ${ICONS.search}
             <input id="explore-search" class="input" type="search" placeholder="${
               filters.tab === 'donations'
-                ? 'Search meals, books, stationery, donor, neighborhood...'
-                : 'Search orphanage, meals needed, books, location...'
+                ? 'Search meals, books, stationery, clothing, donor, area...'
+                : 'Search orphanage, meals, clothes, books, location...'
             }" value="${escapeHtml(filters.search)}" />
           </div>
           <select id="explore-category" class="select" aria-label="Filter by category">
@@ -75,6 +75,7 @@ window.ShareCare = window.ShareCare || {};
             <option value="food" ${filters.category === 'food' ? 'selected' : ''}>Food &amp; Meals</option>
             <option value="books" ${filters.category === 'books' ? 'selected' : ''}>Books</option>
             <option value="stationery" ${filters.category === 'stationery' ? 'selected' : ''}>Stationery</option>
+            <option value="clothing" ${filters.category === 'clothing' ? 'selected' : ''}>Unused Clothing</option>
           </select>
           <select id="explore-urgency" class="select" aria-label="Filter by urgency">
             <option value="all" ${filters.urgency === 'all' ? 'selected' : ''}>Any Urgency</option>

@@ -16,12 +16,12 @@ window.ShareCare = window.ShareCare || {};
     const pct = eligible ? Math.max(0, Math.min(100, score)) : 0;
     const offset = c * (1 - pct / 100);
     const stroke = !eligible
-      ? '#CFC4B2'
+      ? '#EED97B'
       : score >= 85
-      ? '#245446'
+      ? '#15803D'
       : score >= 68
-      ? '#B87314'
-      : '#D4653B';
+      ? '#2563EB'
+      : '#EAB308';
     return `
       <div class="score-ring" aria-label="SmartMatch score ${eligible ? score + '%' : 'N/A'}">
         <svg width="62" height="62" viewBox="0 0 62 62">
@@ -83,12 +83,12 @@ window.ShareCare = window.ShareCare || {};
         const midY = (donorPt.y + pt.y) / 2 + (isTop ? ny * 16 : 0);
         return `
           <line x1="${donorPt.x}" y1="${donorPt.y}" x2="${pt.x}" y2="${pt.y}"
-            stroke="${isTop ? '#245446' : '#BFB3A0'}"
-            stroke-width="${isTop ? 2.8 : 1.3}"
+            stroke="${isTop ? '#15803D' : '#93C5FD'}"
+            stroke-width="${isTop ? 2.8 : 1.4}"
             stroke-dasharray="${isTop ? '6 4' : '3 4'}" />
           ${
             isTop
-              ? `<rect x="${Math.max(8, Math.min(width - 64, midX - 28))}" y="${Math.max(8, Math.min(height - 26, midY - 10))}" width="56" height="19" rx="9" fill="#245446" />
+              ? `<rect x="${Math.max(8, Math.min(width - 64, midX - 28))}" y="${Math.max(8, Math.min(height - 26, midY - 10))}" width="56" height="19" rx="9" fill="#15803D" />
                  <text x="${Math.max(36, Math.min(width - 36, midX))}" y="${Math.max(21, Math.min(height - 13, midY + 3))}" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">${r.distanceKm.toFixed(1)} km</text>`
               : ''
           }
@@ -100,7 +100,7 @@ window.ShareCare = window.ShareCare || {};
       .map((r) => {
         const pt = project(r.need.lat, r.need.lng);
         const isTop = topMatch && r.need.id === topMatch.need.id;
-        const color = !r.eligible ? '#B8B1A5' : isTop ? '#245446' : '#3D6889';
+        const color = !r.eligible ? '#9CA3AF' : isTop ? '#15803D' : '#2563EB';
         const shortName =
           r.need.recipientName.length > 18
             ? r.need.recipientName.slice(0, 17) + '…'
@@ -127,21 +127,21 @@ window.ShareCare = window.ShareCare || {};
           <span class="tag-chip">${escapeHtml(donation.neighborhood)} Hub</span>
         </div>
         <svg class="map-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="SmartMatch neighborhood proximity map">
-          <rect width="${width}" height="${height}" fill="#F3EDE2" />
+          <rect width="${width}" height="${height}" fill="#FEFCE8" />
           ${gridLines.join('')}
           ${linesSvg}
           ${recPins}
           <g>
-            <circle cx="${donorPt.x}" cy="${donorPt.y}" r="16" fill="rgba(212,101,59,0.22)" />
-            <circle cx="${donorPt.x}" cy="${donorPt.y}" r="9.5" fill="#D4653B" stroke="#fff" stroke-width="2.5" />
-            <text x="${donorPt.x}" y="${donorLabelY}" text-anchor="middle" fill="#AE4A24" font-size="11" font-weight="800">Donor: ${escapeHtml(donation.neighborhood)}</text>
+            <circle cx="${donorPt.x}" cy="${donorPt.y}" r="16" fill="rgba(234,179,8,0.34)" />
+            <circle cx="${donorPt.x}" cy="${donorPt.y}" r="9.5" fill="#EAB308" stroke="#1C1917" stroke-width="2.2" />
+            <text x="${donorPt.x}" y="${donorLabelY}" text-anchor="middle" fill="#854D0E" font-size="11" font-weight="800">Donor: ${escapeHtml(donation.neighborhood)}</text>
           </g>
         </svg>
         <div class="map-legend">
-          <span><span class="legend-dot" style="background:#D4653B;"></span>Donor Pickup</span>
-          <span><span class="legend-dot" style="background:#245446;"></span>#1 SmartMatch</span>
-          <span><span class="legend-dot" style="background:#3D6889;"></span>Eligible Candidate</span>
-          <span><span class="legend-dot" style="background:#B8B1A5;"></span>Different Category</span>
+          <span><span class="legend-dot" style="background:#EAB308;border:1px solid #1C1917;"></span>Donor Pickup</span>
+          <span><span class="legend-dot" style="background:#15803D;"></span>#1 SmartMatch</span>
+          <span><span class="legend-dot" style="background:#2563EB;"></span>Eligible Candidate</span>
+          <span><span class="legend-dot" style="background:#9CA3AF;"></span>Different Category</span>
         </div>
       </div>
     `;
@@ -326,6 +326,10 @@ window.ShareCare = window.ShareCare || {};
                           <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.5rem;">
                             ${SC.components.categoryBadge(r.need.category)}
                             ${SC.components.urgencyBadge(r.need.urgency)}
+                            ${(() => {
+                              const recAcc = state.accounts.find((a) => a.id === r.need.recipientId);
+                              return SC.components.verificationBadge(recAcc ? recAcc.verificationStatus : 'pending');
+                            })()}
                             <span class="tag-chip">${ICONS.pin} ${escapeHtml(r.need.neighborhood)} · ${r.distanceKm.toFixed(1)} km (~${r.estMins} min)</span>
                           </div>
                         </div>

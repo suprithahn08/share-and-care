@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Neatly folded unused cotton shirts, warm yellow knit sweater, green cardigan and blue denim clothes ready for donation">
+  <defs>
+    <linearGradient id="bgWall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="55%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <linearGradient id="shelfWood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E5C07B"/>
+      <stop offset="100%" stop-color="#C69749"/>
+    </linearGradient>
+    <linearGradient id="sunRay" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="softShadow" x="-10%" y="-10%" width="125%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#78350F" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <!-- Sunlit warm yellow wall -->
+  <rect width="800" height="600" fill="url(#bgWall)"/>
+  <polygon points="0,0 410,0 640,460 120,460" fill="url(#sunRay)"/>
+
+  <!-- Subtle window pane shadow -->
+  <rect x="38" y="34" width="142" height="198" rx="14" fill="#FFFFFF" fill-opacity="0.45"/>
+  <rect x="196" y="34" width="102" height="198" rx="14" fill="#FFFFFF" fill-opacity="0.32"/>
+
+  <!-- Wooden shelf surface -->
+  <rect x="0" y="446" width="800" height="154" fill="#FEF3C7"/>
+  <rect x="0" y="432" width="800" height="24" fill="url(#shelfWood)"/>
+  <rect x="0" y="456" width="800" height="12" fill="#B07D32" fill-opacity="0.3"/>
+
+  <!-- Hanging blue shirt & yellow jacket background silhouettes -->
+  <g opacity="0.92" filter="url(#softShadow)">
+    <path d="M590,115 C590,94 608,82 622,82 C636,82 648,92 648,105" fill="none" stroke="#1E40AF" stroke-width="4" stroke-linecap="round"/>
+    <path d="M530,175 L622,126 L714,175 L698,225 L674,214 L674,365 L570,365 L570,214 L546,225 Z" fill="#2563EB"/>
+    <path d="M622,126 L622,365" stroke="#1D4ED8" stroke-width="3"/>
+    <path d="M592,140 L622,175 L652,140" fill="none" stroke="#DBEAFE" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Folded clothes stack on left (Yellow / Green / Blue / Cream) -->
+  <g filter="url(#softShadow)">
+    <!-- Bottom folded denim blue trousers -->
+    <rect x="128" y="366" width="330" height="72" rx="18" fill="#1D4ED8"/>
+    <rect x="142" y="378" width="302" height="14" rx="7" fill="#3B82F6" fill-opacity="0.55"/>
+    <line x1="154" y1="418" x2="432" y2="418" stroke="#93C5FD" stroke-width="3" stroke-dasharray="10 7"/>
+
+    <!-- Fresh green cotton cardigan -->
+    <rect x="142" y="298" width="306" height="72" rx="18" fill="#16A34A"/>
+    <rect x="156" y="310" width="278" height="13" rx="6.5" fill="#4ADE80" fill-opacity="0.45"/>
+    <circle cx="295" cy="340" r="6" fill="#FEF08A"/>
+    <circle cx="332" cy="340" r="6" fill="#FEF08A"/>
+    <circle cx="369" cy="340" r="6" fill="#FEF08A"/>
+
+    <!-- Crisp cream linen shirt -->
+    <rect x="158" y="238" width="276" height="64" rx="16" fill="#FFFBEB" stroke="#FDE047" stroke-width="2"/>
+    <rect x="172" y="249" width="248" height="12" rx="6" fill="#FEF08A" fill-opacity="0.7"/>
+    <path d="M250,264 L296,284 L342,264" fill="none" stroke="#15803D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Hero warm sunshine yellow knit sweater -->
+    <rect x="168" y="176" width="256" height="66" rx="18" fill="#FACC15"/>
+    <path d="M188,196 C210,186 232,206 254,196 C276,186 298,206 320,196 C342,186 364,206 386,196 C398,190 404,194 408,196" fill="none" stroke="#CA8A04" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+    <path d="M188,218 C210,208 232,228 254,218 C276,208 298,228 320,218 C342,208 364,228 386,218 C398,212 404,216 408,218" fill="none" stroke="#CA8A04" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+
+    <!-- Cotton twine bow tying the bundle -->
+    <rect x="289" y="174" width="12" height="266" rx="6" fill="#F59E0B"/>
+    <path d="M295,176 C262,140 232,162 252,182 C266,194 286,186 295,176 Z" fill="#D97706"/>
+    <path d="M295,176 C328,140 358,162 338,182 C324,194 304,186 295,176 Z" fill="#D97706"/>
+    <circle cx="295" cy="176" r="9" fill="#B45309"/>
+  </g>
+
+  <!-- Canvas tote with green leaf emblem on right -->
+  <g filter="url(#softShadow)">
+    <path d="M534,300 C534,252 606,252 606,300" fill="none" stroke="#15803D" stroke-width="11" stroke-linecap="round"/>
+    <rect x="498" y="294" width="144" height="142" rx="16" fill="#FFFDF5" stroke="#EED97B" stroke-width="3"/>
+    <circle cx="570" cy="364" r="32" fill="#FEF08A"/>
+    <path d="M570,382 C558,368 556,352 570,342 C584,352 582,368 570,382 Z" fill="#16A34A"/>
+    <path d="M570,382 L570,350" stroke="#14532D" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Potted leaf plant accent -->
+  <g>
+    <path d="M68,432 L80,378 L118,378 L130,432 Z" fill="#2563EB"/>
+    <rect x="74" y="370" width="50" height="12" rx="6" fill="#1E40AF"/>
+    <path d="M99,372 C80,336 62,332 68,312 C86,310 100,332 99,372 Z" fill="#15803D"/>
+    <path d="M99,372 C118,334 138,328 134,306 C114,308 100,330 99,372 Z" fill="#16A34A"/>
+    <path d="M99,368 C94,328 96,302 104,284 C112,304 108,330 99,368 Z" fill="#22C55E"/>
+  </g>
+
+  <!-- Subtle sparkles -->
+  <circle cx="482" cy="112" r="7" fill="#FACC15"/>
+  <circle cx="512" cy="96" r="4" fill="#16A34A"/>
+  <circle cx="452" cy="134" r="5" fill="#2563EB"/>
+</svg>

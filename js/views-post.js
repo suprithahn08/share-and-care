@@ -16,7 +16,7 @@ window.ShareCare = window.ShareCare || {};
   function render(params) {
     if (params.type === 'need') mode = 'need';
     else if (params.type === 'donation') mode = 'donation';
-    if (params.category && ['food', 'books', 'stationery'].includes(params.category)) {
+    if (params.category && ['food', 'books', 'stationery', 'clothing'].includes(params.category)) {
       category = params.category;
     }
     if (params.preset === '40meals') {
@@ -27,17 +27,22 @@ window.ShareCare = window.ShareCare || {};
       mode = 'need';
       category = 'food';
     }
+    if (params.preset === 'clothing') {
+      mode = 'donation';
+      category = 'clothing';
+    }
 
     const active = SC.store.getActiveAccount();
     const is40Preset = params.preset === '40meals';
     const is30Preset = params.preset === '30meals';
+    const isClothingPreset = params.preset === 'clothing' || category === 'clothing';
     const neighborhoods = SC.data.NEIGHBORHOODS;
 
     return `
       <div class="page-header">
         <div class="container page-header-row">
           <div>
-            <div class="eyebrow">Publish to Share &amp; Care</div>
+            <div class="eyebrow">Publish to ShareHope · Happy Connections</div>
             <h1 class="page-title">${mode === 'donation' ? 'Post a Surplus Donation' : 'Post a Need Request'}</h1>
             <p class="page-subtitle">
               Currently acting as <strong>${escapeHtml(active.name)}</strong> (${escapeHtml(active.neighborhood)}). Listings appear instantly in Explore and feed directly into SmartMatch.
@@ -57,9 +62,12 @@ window.ShareCare = window.ShareCare || {};
               ? `
             <div class="form-banner">
               <div class="form-banner-text">
-                <strong>Quick Demo Preset:</strong> Fill <strong>40 surplus meals</strong> with a 3-hour collection deadline (Indiranagar).
+                <strong>Quick Demo Presets:</strong> One-click fill for <strong>40 surplus meals</strong> or an <strong>unused clothing bundle</strong>.
               </div>
-              <button type="button" class="btn btn-terra btn-sm" id="preset-40-btn">Fill 40 Surplus Meals</button>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn-yellow btn-sm" id="preset-40-btn">Fill 40 Meals</button>
+                <button type="button" class="btn btn-blue btn-sm" id="preset-clothing-btn">Fill Clothing Bundle</button>
+              </div>
             </div>
             <form id="post-donation-form" novalidate>
               <div class="form-grid">
@@ -69,14 +77,27 @@ window.ShareCare = window.ShareCare || {};
                     <option value="food" ${category === 'food' ? 'selected' : ''}>Surplus Food &amp; Meals (Restaurant / Bakery)</option>
                     <option value="books" ${category === 'books' ? 'selected' : ''}>Textbooks &amp; Storybooks (Student Donor)</option>
                     <option value="stationery" ${category === 'stationery' ? 'selected' : ''}>Notebooks &amp; Stationery Kits (Student Donor)</option>
+                    <option value="clothing" ${category === 'clothing' ? 'selected' : ''}>Unused Clothing &amp; Warm Wear (Community / Student)</option>
                   </select>
                 </div>
 
                 <div class="form-field full">
                   <label class="form-label" for="don-title">Listing Title<span class="req">*</span></label>
                   <input id="don-title" name="title" class="input" required
-                    placeholder="${category === 'food' ? 'e.g., Fresh Paneer Pulao & Dal Meal Boxes' : 'e.g., NCERT Science Textbooks Grades 6–10'}"
-                    value="${is40Preset ? 'Fresh Veg Biryani, Dal Makhani & Raita Boxes (40 Surplus Meals)' : ''}" />
+                    placeholder="${
+                      category === 'food'
+                        ? 'e.g., Fresh Paneer Pulao & Dal Meal Boxes'
+                        : category === 'clothing'
+                        ? "e.g., Clean Kids' Cotton Shirts & Warm Sweaters (Ages 6–13)"
+                        : 'e.g., NCERT Science Textbooks Grades 6–10'
+                    }"
+                    value="${
+                      is40Preset
+                        ? 'Fresh Veg Biryani, Dal Makhani & Raita Boxes (40 Surplus Meals)'
+                        : isClothingPreset && params.preset === 'clothing'
+                        ? "Unused Cotton T-Shirts, Hoodies & Shorts Bundle (Ages 6–14)"
+                        : ''
+                    }" />
                 </div>
 
                 <div class="form-field">
@@ -158,6 +179,7 @@ window.ShareCare = window.ShareCare || {};
                   <label class="form-label" for="need-cat">Category Needed<span class="req">*</span></label>
                   <select id="need-cat" name="category" class="select">
                     <option value="food" ${category === 'food' ? 'selected' : ''}>Food &amp; Meals</option>
+                    <option value="clothing" ${category === 'clothing' ? 'selected' : ''}>Unused Clothing</option>
                     <option value="books" ${category === 'books' ? 'selected' : ''}>Books</option>
                     <option value="stationery" ${category === 'stationery' ? 'selected' : ''}>Stationery Kits</option>
                   </select>
@@ -250,6 +272,24 @@ window.ShareCare = window.ShareCare || {};
           'Vegetarian, Nut-Free, Hot Sealed Boxes, FSSAI Verified';
         container.querySelector('#don-desc').value =
           '40 freshly prepared vegetarian meal boxes left over after a lunch catering event. Hygienically packed in biodegradable sealed containers and kept warm at safe holding temperature.';
+      });
+    }
+
+    const presetCloth = container.querySelector('#preset-clothing-btn');
+    if (presetCloth) {
+      presetCloth.addEventListener('click', () => {
+        container.querySelector('#don-cat').value = 'clothing';
+        container.querySelector('#don-title').value =
+          "Unused Kids' Cotton Shirts, Sweaters & Shorts (25 Garments)";
+        container.querySelector('#don-qty').value = '25';
+        container.querySelector('#don-deadline').value = SC.utils.formatDateInputValue(120);
+        container.querySelector('#don-nb').value = 'Domlur';
+        container.querySelector('#don-condition').value = 'Unused / freshly washed & folded';
+        container.querySelector('#don-address').value = '2nd Stage, Domlur Layout, Bengaluru';
+        container.querySelector('#don-tags').value =
+          'Ages 6–13, Clean & Folded, Cotton Wear, All Seasons';
+        container.querySelector('#don-desc').value =
+          '25 clean unused cotton shirts, warm knit sweaters, and casual shorts sorted by age group and packed neatly in reusable canvas bags for children’s homes.';
       });
     }
 

@@ -252,6 +252,8 @@ window.ShareCare = window.ShareCare || {};
         ? (match.quantityAllocated * SC.data.IMPACT_FACTORS.foodCo2PerMealKg).toFixed(1)
         : match.category === 'books'
         ? (match.quantityAllocated * SC.data.IMPACT_FACTORS.bookCo2PerUnitKg).toFixed(1)
+        : match.category === 'clothing'
+        ? (match.quantityAllocated * SC.data.IMPACT_FACTORS.clothingCo2PerItemKg).toFixed(1)
         : (match.quantityAllocated * SC.data.IMPACT_FACTORS.stationeryCo2PerKitKg).toFixed(1);
 
     SC.components.openModal(`

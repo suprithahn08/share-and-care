@@ -8,7 +8,7 @@ window.ShareCare = window.ShareCare || {};
 (function (SC) {
   'use strict';
 
-  const STORAGE_KEY = 'shareAndCare_state_v1';
+  const STORAGE_KEY = 'shareHope_state_v2';
   const listeners = new Set();
   let state = load();
 
@@ -21,7 +21,7 @@ window.ShareCare = window.ShareCare || {};
         return fresh;
       }
       const parsed = JSON.parse(raw);
-      if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.accounts)) {
+      if (!parsed || parsed.version !== 2 || !Array.isArray(parsed.accounts)) {
         const fresh = SC.data.createInitialState();
         saveRaw(fresh);
         return fresh;
@@ -94,8 +94,21 @@ window.ShareCare = window.ShareCare || {};
   function registerAccount(payload) {
     const nb = SC.data.getNeighborhood(payload.neighborhood);
     const id = SC.utils.uid(payload.role === 'recipient' ? 'rec' : 'donor');
+    const isVerifiedNow = Boolean(payload.autoVerify);
+    const docType =
+      payload.docType ||
+      (payload.role === 'recipient'
+        ? 'NGO Darpan / 80G Reg.'
+        : payload.donorType === 'student'
+        ? 'College / Student ID'
+        : payload.donorType === 'community'
+        ? 'Government ID (Masked)'
+        : 'FSSAI Food Safety License');
+    const docNumber = (payload.docNumber || payload.license || payload.school || 'SUBMITTED-DOC').trim();
+
     const account = {
       id,
+      registrationId: SC.utils.generateRegId(payload.role),
       role: payload.role,
       donorType: payload.role === 'donor' ? payload.donorType || 'restaurant' : undefined,
       name: payload.name.trim(),
@@ -110,7 +123,12 @@ window.ShareCare = window.ShareCare || {};
       school: payload.school ? payload.school.trim() : '',
       childrenCount: payload.childrenCount ? Number(payload.childrenCount) : undefined,
       dietaryPreference: payload.dietaryPreference || 'Vegetarian preferred',
-      verified: true,
+      docType,
+      docNumber,
+      verificationStatus: isVerifiedNow ? 'verified' : 'pending',
+      verified: isVerifiedNow,
+      verifiedAt: isVerifiedNow ? new Date().toISOString() : null,
+      verifiedBy: isVerifiedNow ? 'ShareHope Demo Fast-Check' : null,
       isSample: false,
       createdAt: new Date().toISOString(),
     };
@@ -150,6 +168,17 @@ window.ShareCare = window.ShareCare || {};
     return { account, createdNeed };
   }
 
+  function setAccountVerification(accountId, status) {
+    const target = state.accounts.find((a) => a.id === accountId);
+    if (!target) return null;
+    target.verificationStatus = status;
+    target.verified = status === 'verified';
+    target.verifiedAt = status === 'verified' ? new Date().toISOString() : null;
+    target.verifiedBy = status === 'verified' ? 'ShareHope Trust Team' : null;
+    commit('account_verification_' + status);
+    return target;
+  }
+
   function addDonation(payload) {
     const active = getActiveAccount();
     const donor =
@@ -162,11 +191,20 @@ window.ShareCare = window.ShareCare || {};
     const category = payload.category || 'food';
     const quantity = Math.max(1, Number(payload.quantity) || 1);
 
+    const imagePath =
+      category === 'food'
+        ? 'assets/category-food.jpg'
+        : category === 'clothing'
+        ? 'assets/category-clothing.svg'
+        : 'assets/category-books.jpg';
+
     const donation = {
       id: SC.utils.uid('don'),
       donorId: donor.id,
       donorName: payload.donorName ? payload.donorName.trim() : donor.name,
-      donorType: donor.donorType || (category === 'food' ? 'restaurant' : 'student'),
+      donorType:
+        donor.donorType ||
+        (category === 'food' ? 'restaurant' : category === 'clothing' ? 'community' : 'student'),
       title: payload.title.trim(),
       category,
       quantity,
@@ -178,7 +216,13 @@ window.ShareCare = window.ShareCare || {};
             .split(',')
             .map((t) => t.trim())
             .filter(Boolean),
-      condition: payload.condition || (category === 'food' ? 'Freshly prepared' : 'Good condition'),
+      condition:
+        payload.condition ||
+        (category === 'food'
+          ? 'Freshly prepared'
+          : category === 'clothing'
+          ? 'Unused / Clean'
+          : 'Good condition'),
       neighborhood: nb.name,
       address: (payload.address || donor.address || nb.name).trim(),
       lat: nb.lat,
@@ -187,7 +231,7 @@ window.ShareCare = window.ShareCare || {};
         ? new Date(payload.deadline).toISOString()
         : new Date(Date.now() + (category === 'food' ? 4 : 120) * 60 * 60 * 1000).toISOString(),
       status: 'available',
-      image: category === 'food' ? 'assets/category-food.jpg' : 'assets/category-books.jpg',
+      image: imagePath,
       createdAt: new Date().toISOString(),
       isUserCreated: true,
     };
@@ -405,6 +449,8 @@ window.ShareCare = window.ShareCare || {};
           ? actualQty * SC.data.IMPACT_FACTORS.foodCo2PerMealKg
           : match.category === 'books'
           ? actualQty * SC.data.IMPACT_FACTORS.bookCo2PerUnitKg
+          : match.category === 'clothing'
+          ? actualQty * SC.data.IMPACT_FACTORS.clothingCo2PerItemKg
           : actualQty * SC.data.IMPACT_FACTORS.stationeryCo2PerKitKg;
 
       state.lastImpactEvent = {
@@ -451,6 +497,7 @@ window.ShareCare = window.ShareCare || {};
     let meals = 0;
     let books = 0;
     let stationery = 0;
+    let clothing = 0;
     let co2Kg = 0;
     let estValueInr = 0;
     const recipientTotals = {};
@@ -471,6 +518,10 @@ window.ShareCare = window.ShareCare || {};
         books += q;
         co2Kg += q * SC.data.IMPACT_FACTORS.bookCo2PerUnitKg;
         estValueInr += q * SC.data.IMPACT_FACTORS.bookValuePerUnitInr;
+      } else if (m.category === 'clothing') {
+        clothing += q;
+        co2Kg += q * SC.data.IMPACT_FACTORS.clothingCo2PerItemKg;
+        estValueInr += q * SC.data.IMPACT_FACTORS.clothingValuePerItemInr;
       } else {
         stationery += q;
         co2Kg += q * SC.data.IMPACT_FACTORS.stationeryCo2PerKitKg;
@@ -481,6 +532,7 @@ window.ShareCare = window.ShareCare || {};
     const eduTotal = books + stationery;
     const deltaMeals = Math.max(0, meals - (state.baselineMeals || 0));
     const deltaEdu = Math.max(0, eduTotal - (state.baselineEdu || 0));
+    const deltaClothing = Math.max(0, clothing - (state.baselineClothing || 0));
 
     const currentMonthLabel = new Date().toLocaleString('en-US', { month: 'short' });
     const monthlySeries = state.historicalMonths.concat([
@@ -488,6 +540,7 @@ window.ShareCare = window.ShareCare || {};
         label: currentMonthLabel + ' (Live)',
         meals,
         education: eduTotal,
+        clothing,
         isCurrent: true,
       },
     ]);
@@ -497,19 +550,26 @@ window.ShareCare = window.ShareCare || {};
       .sort((a, b) => b.total - a.total)
       .slice(0, 6);
 
+    const verifiedCount = state.accounts.filter((a) => a.verificationStatus === 'verified').length;
+    const pendingVerifyCount = state.accounts.filter((a) => a.verificationStatus === 'pending').length;
+
     return {
       meals,
       books,
       stationery,
+      clothing,
       eduTotal,
       co2Kg: Math.round(co2Kg * 10) / 10,
       estValueInr,
       completedCount: collected.length,
       donorsActive: donorSet.size,
       recipientsServed: recipientSet.size,
+      verifiedCount,
+      pendingVerifyCount,
       avgPickupMins: collected.length ? Math.max(18, 34 - collected.length) : 0,
       deltaMeals,
       deltaEdu,
+      deltaClothing,
       monthlySeries,
       topRecipients,
       collectedMatches: collected.slice().sort((a, b) => new Date(b.collectedAt || b.updatedAt) - new Date(a.collectedAt || a.updatedAt)),
@@ -527,6 +587,7 @@ window.ShareCare = window.ShareCare || {};
     getActiveAccount,
     switchAccount,
     registerAccount,
+    setAccountVerification,
     addDonation,
     addNeed,
     createMatch,

@@ -22,7 +22,7 @@ window.ShareCare = window.ShareCare || {};
 
   function handleRoute() {
     const parsed = SC.utils.parseQuery(window.location.hash);
-    const validRoutes = ['home', 'explore', 'register', 'post', 'smartmatch', 'tracking', 'impact'];
+    const validRoutes = ['home', 'explore', 'register', 'verify', 'post', 'smartmatch', 'tracking', 'impact'];
     currentPath = validRoutes.includes(parsed.path) ? parsed.path : 'home';
     currentParams = parsed.params;
 
@@ -259,7 +259,15 @@ window.ShareCare = window.ShareCare || {};
           if (acc) {
             SC.components.showToast(
               `Switched to ${acc.name}`,
-              `Acting as ${acc.role === 'recipient' ? 'Recipient (Orphanage)' : acc.donorType === 'student' ? 'Student Donor' : 'Restaurant Donor'} · ${acc.neighborhood}`
+              `Acting as ${
+                acc.role === 'recipient'
+                  ? 'Recipient (Orphanage)'
+                  : acc.donorType === 'student'
+                  ? 'Student Donor'
+                  : acc.donorType === 'community'
+                  ? 'Clothing / Community Donor'
+                  : 'Restaurant Donor'
+              } · ${acc.neighborhood}`
             );
           }
           renderCurrentView();
@@ -277,6 +285,22 @@ window.ShareCare = window.ShareCare || {};
           SC.views.explore.setTab(actionEl.getAttribute('data-tab'));
           renderCurrentView();
           break;
+
+        case 'verify-account': {
+          const id = actionEl.getAttribute('data-id');
+          const status = actionEl.getAttribute('data-status');
+          const updated = SC.store.setAccountVerification(id, status);
+          if (updated) {
+            const label = SC.utils.verificationLabel(status);
+            SC.components.showToast(
+              `Verification updated: ${label}`,
+              `${updated.name} (${updated.registrationId || 'Member'}) is now marked ${label}.`,
+              { variant: status === 'verified' ? 'success' : 'terra' }
+            );
+            renderCurrentView();
+          }
+          break;
+        }
 
         case 'reg-role':
           SC.views.register.setRole(actionEl.getAttribute('data-role'));

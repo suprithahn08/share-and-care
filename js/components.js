@@ -28,10 +28,19 @@ window.ShareCare = window.ShareCare || {};
     )}</span>`;
   }
 
+  function verificationBadge(status) {
+    const s = status || 'pending';
+    const label = SC.utils.verificationLabel(s);
+    const icon = s === 'verified' ? ICONS.badgeCheck : s === 'rejected' ? '!' : ICONS.clock;
+    return `<span class="badge badge-${escapeHtml(s)}">${icon} ${escapeHtml(label)}</span>`;
+  }
+
   function renderDonationCard(donation, options) {
     const opts = options || {};
     const state = SC.store.getState();
     const activeAccount = SC.store.getActiveAccount();
+    const donorAccount = state.accounts.find((a) => a.id === donation.donorId);
+    const isVerified = donorAccount ? donorAccount.verificationStatus === 'verified' : true;
     const dist =
       typeof opts.distanceKm === 'number'
         ? opts.distanceKm
@@ -51,6 +60,13 @@ window.ShareCare = window.ShareCare || {};
         : null;
     const hrs = SC.utils.hoursUntil(donation.deadline);
     const urg = SC.utils.urgencyFromHours(hrs);
+
+    const donorRoleLabel =
+      donation.donorType === 'student'
+        ? 'Student Donor'
+        : donation.donorType === 'community'
+        ? 'Community Donor'
+        : 'Restaurant';
 
     const primaryAction =
       donation.status === 'available'
@@ -95,11 +111,12 @@ window.ShareCare = window.ShareCare || {};
           </div>
         </div>
         <div class="donation-body">
-          <div class="donation-donor">
-            ${ICONS.shield}
-            <span>${escapeHtml(donation.donorName)} · ${escapeHtml(
-              donation.donorType === 'student' ? 'Student Donor' : 'Restaurant'
-            )}</span>
+          <div class="donation-donor" style="justify-content:space-between;flex-wrap:wrap;">
+            <span style="display:inline-flex;align-items:center;gap:0.35rem;">
+              ${ICONS.shield}
+              <span>${escapeHtml(donation.donorName)} · ${escapeHtml(donorRoleLabel)}</span>
+            </span>
+            ${verificationBadge(isVerified ? 'verified' : 'pending')}
           </div>
           <h3 class="donation-title">${escapeHtml(donation.title)}</h3>
           <p class="donation-desc">${escapeHtml(donation.description)}</p>
@@ -150,13 +167,22 @@ window.ShareCare = window.ShareCare || {};
     const pct = Math.min(100, Math.round(((need.fulfilled || 0) / Math.max(1, need.quantity)) * 100));
     const remaining = Math.max(0, need.quantity - (need.fulfilled || 0));
     const fillClass =
-      need.category === 'food' ? 'terra' : need.category === 'books' ? 'slate' : '';
+      need.category === 'food'
+        ? 'green'
+        : need.category === 'books'
+        ? 'blue'
+        : 'terra';
+    const recAccount = SC.store.getState().accounts.find((a) => a.id === need.recipientId);
+    const recVerStatus = recAccount ? recAccount.verificationStatus : 'verified';
 
     return `
       <article class="card card-interactive need-card">
         <div class="need-top">
           <div>
-            <div class="need-org">${escapeHtml(need.recipientName)}</div>
+            <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+              <div class="need-org">${escapeHtml(need.recipientName)}</div>
+              ${verificationBadge(recVerStatus)}
+            </div>
             <h3 class="need-title">${escapeHtml(need.title)}</h3>
           </div>
           ${urgencyBadge(need.urgency)}
@@ -259,8 +285,8 @@ window.ShareCare = window.ShareCare || {};
       },
       {
         num: 2,
-        title: 'Open as Recipient (30 Meals)',
-        sub: 'Register orphanage with meal need',
+        title: 'Open as Recipient & Verify',
+        sub: '30-meal need + ID verification',
         href: '#/register?role=recipient&preset=30meals',
         done: Boolean(has30Need),
       },
@@ -301,7 +327,7 @@ window.ShareCare = window.ShareCare || {};
     const avatarKind =
       active.role === 'recipient'
         ? 'recipient'
-        : active.donorType === 'student'
+        : active.donorType === 'student' || active.donorType === 'community'
         ? 'student'
         : 'donor';
     const roleLabel =
@@ -309,6 +335,8 @@ window.ShareCare = window.ShareCare || {};
         ? 'Recipient'
         : active.donorType === 'student'
         ? 'Student Donor'
+        : active.donorType === 'community'
+        ? 'Clothing Donor'
         : 'Restaurant Donor';
 
     return `
@@ -389,7 +417,7 @@ window.ShareCare = window.ShareCare || {};
               </button>
             </div>
             <p style="font-size:0.79rem;color:var(--ink-secondary);margin-bottom:0.7rem;">
-              Complete each step below or use the quick-fill buttons inside every form to demonstrate the full Share &amp; Care loop.
+              Complete each step below or use the quick-fill buttons inside every form to demonstrate the full <strong>ShareHope</strong> loop.
             </p>
             <div class="demo-steps-mini">
               ${steps
@@ -463,6 +491,7 @@ window.ShareCare = window.ShareCare || {};
     categoryBadge,
     urgencyBadge,
     statusBadge,
+    verificationBadge,
     renderDonationCard,
     renderNeedCard,
     renderStepper,
